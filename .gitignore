@@ -1,41 +1,88 @@
-# Compiled Lua sources
-luac.out
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
 
-# luarocks build files
-*.src.rock
-*.zip
-*.tar.gz
+local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+local screenGui = playerGui:WaitForChild("UmarHub") -- Ensure this matches your ScreenGui
 
-# Object files
-*.o
-*.os
-*.ko
-*.obj
-*.elf
+-- Utility: waits for character + HRP
+local function getHRP()
+    local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    return char:WaitForChild("HumanoidRootPart")
+end
 
-# Precompiled Headers
-*.gch
-*.pch
+-- Teleport player safely
+local function teleportTo(position)
+    local hrp = getHRP()
+    hrp.CFrame = CFrame.new(position)
+end
 
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-*.def
-*.exp
+-- Teleport to spawn
+local function teleportToSpawn()
+    local spawnPoint = workspace:FindFirstChild("SpawnPoint")
+    if spawnPoint then
+        teleportTo(spawnPoint.Position)
+    else
+        warn("SpawnPoint not found in workspace")
+    end
+end
 
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
+-- Heal player
+local function healPlayer()
+    local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local hum = char:FindFirstChild("Humanoid")
+    if hum then
+        hum.Health = hum.MaxHealth
+    end
+end
 
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
+-- Give lighter (must be stored in ReplicatedStorage!)
+local function giveLighter()
+    local rs = game:GetService("ReplicatedStorage")
+    local lighter = rs:FindFirstChild("Lighter")
+    if lighter then
+        lighter:Clone().Parent = LocalPlayer.Backpack
+    else
+        warn("Lighter not found in ReplicatedStorage")
+    end
+end
+
+-- Auto complete cookie challenge
+local function autoCompleteCookie()
+    local cookiePart = workspace:FindFirstChild("CookieChallengePart")
+    if cookiePart then
+        teleportTo(cookiePart.Position)
+        -- Add your completion logic here
+    else
+        warn("CookieChallengePart not found!")
+    end
+end
+
+-- Apply ESP to all players (prevents duplicate highlights)
+local function applyESP()
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer then
+            local char = plr.Character
+            if char then
+                -- Remove old highlight if it exists
+                local old = char:FindFirstChild("ESP_Highlight")
+                if old then old:Destroy() end
+
+                -- Create new highlight
+                local highlight = Instance.new("Highlight")
+                highlight.Name = "ESP_Highlight"
+                highlight.FillColor = Color3.new(1, 0, 0)
+                highlight.Parent = char
+            end
+        end
+    end
+end
+
+-- Delete rope
+local function deleteRope()
+    local rope = workspace:FindFirstChild("Rope")
+    if rope then
+        rope:Destroy()
+    end
+end
+
 
